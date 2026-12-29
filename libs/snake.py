@@ -1,5 +1,7 @@
 import pygame
-from libs import Pixie, enums, GameData
+from typing import TYPE_CHECKING
+from libs import Pixie, enums, GameData, SnakeTail
+
 
 
 class Snake(Pixie):
@@ -8,6 +10,8 @@ class Snake(Pixie):
         self.speed = 10
         self.direction = pygame.Vector2(0, 0)
         self.length = 1
+        self.old_x, self.old_y = self.x, self.y
+        self.child: SnakeTail | None = None
 
     def handle_key(self, key: int):
         if key in (pygame.K_UP, pygame.K_w):
@@ -20,13 +24,39 @@ class Snake(Pixie):
             self.turn(1, 0)
 
     def turn(self, direction_x, direction_y):
-        self.direction = pygame.Vector2(direction_x, direction_y)
+        new_direction = pygame.Vector2(direction_x, direction_y)
+        if self.child is not None and new_direction == -self.direction:
+            return
+        self.direction = new_direction
 
     def step(self):
+        self.old_x, self.old_y = self.x, self.y
         self.move_in_direction(self.direction, self.speed)
+
+    def check_mouth(self, gameData: GameData):
+        pixie = self.check_collisions()
+        if pixie and pixie.type == enums.PixieType.FOOD:
+            pixie.destroy()
+            self.add_length()
+        elif pixie and pixie.type == enums.PixieType.PLAYER_TAIL:
+            gameData.playing = False
+
+    def add_length(self):
+        self.length += 1
+        self.add_tail()
+
+    def add_tail(self):
+        if self.child is None:
+            self.child = SnakeTail(self)
+        else:
+            self.child.add_tail()
 
     def update(self, gameData: GameData):
         if gameData.tick % 10 == 0:
             self.step()
 
+        self.check_mouth(gameData)
         self.draw(gameData.screen)
+
+    def get_old_position(self):
+        return pygame.Vector2(self.old_x, self.old_y)

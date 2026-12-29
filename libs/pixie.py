@@ -17,6 +17,7 @@ class Pixie(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
         self.type = type
+        self.living = True
         self.pixieId = Pixie.pixie_count
         Pixie.pixie_count += 1
         Pixie.pixies[self.pixieId] = self
@@ -44,7 +45,22 @@ class Pixie(pygame.sprite.Sprite):
         vector = direction * distance
         self.move(vector.x, vector.y)
 
+    def destroy(self):
+        self.living = False
+        self.kill()
+        Pixie.pixies.pop(self.pixieId)
+
+    def isAlive(self):
+        return self.living
+
+    def check_collisions(self):
+        for pixie in Pixie.pixies.values():
+            if pixie.rect.colliderect(self.rect) and pixie != self and pixie.type != PixieType.ENVIORNMENT:
+                return pixie
+
     @staticmethod
     def update_all_pixies(gameData: GameData):
-        for pixie in Pixie.pixies.values():
-            pixie.update(gameData)
+        for pixie in list(Pixie.pixies.values()):
+            if pixie.isAlive():
+                pixie.update(gameData)
+

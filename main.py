@@ -1,10 +1,14 @@
 import pygame
-from libs import GameSettings, GameData, Pixie, enums
+from libs import GameSettings, GameData, Pixie, enums, Food
 from libs.snake import Snake
 
 
 def reset(gameData: GameData):
     gameData.tick = 0
+    Pixie.pixies = {}
+    Food.currentFood = None
+    Pixie.pixie_count = 0
+    gameData.playing = True
 
 def game(gameData: GameData):
 
@@ -17,6 +21,7 @@ def game(gameData: GameData):
             elif event.type == pygame.KEYDOWN:
                 player.handle_key(event.key)
 
+        Food.needFood()
         pygame.display.flip()
         gameData.screen.fill((0,0,0))
 
