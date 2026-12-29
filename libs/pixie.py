@@ -39,3 +39,12 @@ class Pixie(pygame.sprite.Sprite):
         self.x += pos_x
         self.y += pos_y
         self.rect.topleft = (self.x, self.y)
+
+    def move_in_direction(self, direction: pygame.Vector2, distance: float):
+        vector = direction * distance
+        self.move(vector.x, vector.y)
+
+    @staticmethod
+    def update_all_pixies(gameData: GameData):
+        for pixie in Pixie.pixies.values():
+            pixie.update(gameData)

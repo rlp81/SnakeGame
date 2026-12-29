@@ -1,5 +1,6 @@
 import pygame
 from libs import GameSettings, GameData, Pixie, enums
+from libs.snake import Snake
 
 
 def reset(gameData: GameData):
@@ -7,17 +8,19 @@ def reset(gameData: GameData):
 
 def game(gameData: GameData):
 
-    myPixie = Pixie(100, 100, 10, 10, pygame.Color(0, 255, 0), enums.PixieType.PLAYER)
+    player = Snake()
 
     while gameData.playing:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return False
+            elif event.type == pygame.KEYDOWN:
+                player.handle_key(event.key)
 
         pygame.display.flip()
         gameData.screen.fill((0,0,0))
-        myPixie.move(1, 0)
-        myPixie.update(gameData)
+
+        Pixie.update_all_pixies(gameData)
 
         gameData.tick += 1
         gameData.clock.tick(GameSettings.FRAME_RATE)
