@@ -1,0 +1,41 @@
+from __future__ import annotations
+import pygame
+from libs.enums import PixieType
+from libs import GameData
+
+
+class Pixie(pygame.sprite.Sprite):
+    pixie_count = 0
+    pixies: dict[int, Pixie] = {}
+
+    def __init__(self, x, y, size_x, size_y, color: pygame.Color, type: PixieType):
+        super().__init__()
+        self.x = x
+        self.y = y
+        self.image = pygame.Surface((size_x, size_y))
+        self.image.fill(color)
+        self.rect = self.image.get_rect()
+        self.rect.topleft = (x, y)
+        self.type = type
+        self.pixieId = Pixie.pixie_count
+        Pixie.pixie_count += 1
+        Pixie.pixies[self.pixieId] = self
+
+    def draw(self, screen: pygame.Surface):
+        screen.blit(self.image, self.rect)
+
+    def update(self, gameData: GameData):
+        self.draw(gameData.screen)
+
+    def get_position(self):
+        return pygame.Vector2(self.x, self.y)
+
+    def set_position(self, pos_x, pos_y):
+        self.x = pos_x
+        self.y = pos_y
+        self.rect.topleft = (pos_x, pos_y)
+
+    def move(self, pos_x, pos_y):
+        self.x += pos_x
+        self.y += pos_y
+        self.rect.topleft = (self.x, self.y)
