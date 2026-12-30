@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from tkinter.messagebox import RETRY
+
 import pygame
 from libs.enums import PixieType
 from libs import GameData
@@ -63,4 +66,14 @@ class Pixie(pygame.sprite.Sprite):
         for pixie in list(Pixie.pixies.values()):
             if pixie.isAlive():
                 pixie.update(gameData)
+
+    @staticmethod
+    def check_collision_with_raw(position: pygame.Vector2, size: pygame.Vector2):
+        rect = pygame.Rect(position.x, position.y, size.x, size.y)
+        for pixie in Pixie.pixies.values():
+            if pixie.rect.colliderect(rect) and pixie.type != PixieType.ENVIORNMENT:
+                return Pixie
+
+        return None
+
 

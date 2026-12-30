@@ -21,4 +21,6 @@ class Food(Pixie):
     @staticmethod
     def placeFood():
         position = pygame.Vector2(random.randrange(0, GameSettings.WIDTH-10, 10), random.randrange(0, GameSettings.HEIGHT-10, 10))
+        if Pixie.check_collision_with_raw(position, pygame.Vector2(10, 10)):
+            return Food.placeFood()
         Food(position.x, position.y)

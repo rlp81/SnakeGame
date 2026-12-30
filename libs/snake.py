@@ -1,7 +1,6 @@
 import pygame
 from typing import TYPE_CHECKING
-from libs import Pixie, enums, GameData, SnakeTail
-
+from libs import Pixie, enums, GameData, SnakeTail, GameSettings
 
 
 class Snake(Pixie):
@@ -33,10 +32,16 @@ class Snake(Pixie):
         self.old_x, self.old_y = self.x, self.y
         self.move_in_direction(self.direction, self.speed)
 
+    def check_in_bounds(self):
+        if self.x < 0 or self.y < 0 or self.x > GameSettings.WIDTH or self.y > GameSettings.HEIGHT:
+            return False
+        return True
+
     def check_mouth(self, gameData: GameData):
         pixie = self.check_collisions()
         if pixie and pixie.type == enums.PixieType.FOOD:
             pixie.destroy()
+            gameData.score += 1
             self.add_length()
         elif pixie and pixie.type == enums.PixieType.PLAYER_TAIL:
             gameData.playing = False
@@ -54,6 +59,8 @@ class Snake(Pixie):
     def update(self, gameData: GameData):
         if gameData.tick % 10 == 0:
             self.step()
+            if not self.check_in_bounds():
+                gameData.playing = False
 
         self.check_mouth(gameData)
         self.draw(gameData.screen)
